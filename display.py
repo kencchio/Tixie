@@ -6,6 +6,8 @@ We use the "rich" library so results show up as neat colored tables
 instead of raw text.
 """
 
+import subprocess
+
 from rich import box
 from rich.console import Console
 from rich.markup import escape
@@ -96,6 +98,17 @@ def show_report(text):
     """Print the finished ticket inside a panel."""
     # Text() prints the ticket exactly as written, with no color codes applied.
     console.print(Panel(Text(text), title="Your ticket", border_style="green"))
+
+
+def copy_to_clipboard(text):
+    """Put text on the clipboard. Returns True if it worked."""
+    try:
+        # "clip" is built into Windows and reads the piped text as UTF-16.
+        # ponytail: Windows only, add pyperclip if Tixie must run on Mac/Linux
+        subprocess.run("clip", input=text.encode("utf-16-le"), check=True)
+        return True
+    except Exception:
+        return False
 
 
 def show_success(message):

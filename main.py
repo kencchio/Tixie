@@ -17,7 +17,7 @@ from datetime import datetime
 from rich.progress import BarColumn, Progress, SpinnerColumn, TaskProgressColumn, TextColumn
 
 from api import get_ip_details, get_public_ip
-from display import (console, show_details, show_error, show_greeting,
+from display import (console, copy_to_clipboard, show_details, show_error, show_greeting,
                      show_menu, show_note, show_report, show_status, show_success)
 from history import compare_with_last, load_last, save_last
 from report import build_report, make_ticket_id, save_report
@@ -83,7 +83,10 @@ def create_ticket(technician):
     path = save_report(ticket_id, text)
 
     show_report(text)
-    show_success(f"Ticket saved to {path}. Copy the text above into your helpdesk.")
+    if copy_to_clipboard(text):
+        show_success(f"Ticket saved to {path} and copied to your clipboard. Just paste (Ctrl+V) into your helpdesk.")
+    else:
+        show_success(f"Ticket saved to {path}. Copy the text above into your helpdesk.")
 
 
 def look_up_other_ip():
