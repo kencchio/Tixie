@@ -61,8 +61,6 @@ def create_ticket(technician):
     elif lookup_error:
         # Still write the ticket, just without location and ISP.
         show_note(f"{lookup_error} The ticket will be missing location and ISP details.")
-    else:
-        show_details(details, title="Network details")
 
     now = datetime.now().astimezone()
     isp = details.get("org")
