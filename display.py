@@ -58,11 +58,7 @@ def _clean(value):
 
 
 def show_details(details, title="IP Information"):
-    """Print the details of one IP address as a colored table."""
-    table = Table(title=title, title_style="bold cyan", header_style="bold magenta")
-    table.add_column("Field", style="bold")
-    table.add_column("Value", style="green")
-
+    """Print the details of one IP address inside a panel."""
     country = details.get("country_name")
     if details.get("country_code"):
         country = f"{country} ({details.get('country_code')})"
@@ -87,10 +83,13 @@ def show_details(details, title="IP Information"):
         ("Languages", details.get("languages")),
         ("Coordinates", coordinates),
     ]
+    lines = Text()
     for label, value in rows:
-        table.add_row(label, _clean(value))
+        lines.append(f"{label + ':':<20}", style="bold")
+        lines.append(f"{'-' if value in (None, '') else value}\n")
+    lines.rstrip()
 
-    console.print(table)
+    console.print(Panel(lines, title=title, border_style="green"))
 
 
 def show_report(text):
