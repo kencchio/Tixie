@@ -6,6 +6,7 @@ We use the "rich" library so results show up as neat colored tables
 instead of raw text.
 """
 
+from rich import box
 from rich.console import Console
 from rich.markup import escape
 from rich.panel import Panel
@@ -20,17 +21,32 @@ def show_greeting():
     """Print Tixie's welcome message."""
     console.print(Panel(
         "[bold cyan]Hi, I'm Tixie![/bold cyan]  Your remote user triage helper.\n"
-        "I check a user's network and write the support ticket for you.",
+        "I check a user's network and write the support ticket for you.\n"
+        "[dim]Tip: press Ctrl+C any time to quit.[/dim]",
         title="Tixie", border_style="cyan"))
 
 
 def show_menu():
     """Print the main menu."""
+    table = Table(box=box.ROUNDED, show_header=False, border_style="cyan")
+    table.add_column(style="bold cyan", justify="center")
+    table.add_column()
+    table.add_row("1", "Create a new support ticket")
+    table.add_row("2", "Look up another IP address")
+    table.add_row("3", "Exit")
     console.print()
-    console.print("[bold]What would you like to do?[/bold]")
-    console.print("  [bold]1[/bold]  Create a new support ticket")
-    console.print("  [bold]2[/bold]  Look up another IP address")
-    console.print("  [bold]3[/bold]  Exit")
+    console.print(table)
+
+
+def show_status(ipv4, ipv6, online_ms):
+    """Print a quick connection check: green tick or red cross per address."""
+    def mark(value, missing):
+        return f"[green]✔ {escape(value)}[/green]" if value else f"[red]✘ {missing}[/red]"
+    console.print(Panel(
+        f"IPv4: {mark(ipv4, 'not found')}\n"
+        f"IPv6: {mark(ipv6, 'not available')}\n"
+        f"Check took: [bold]{online_ms} ms[/bold]",
+        title="Connection check", border_style="green" if (ipv4 or ipv6) else "red"))
 
 
 def _clean(value):
@@ -64,6 +80,11 @@ def show_details(details, title="IP Information"):
         ("ISP / Organization", details.get("org")),
         ("ASN", details.get("asn")),
         ("Timezone", details.get("timezone")),
+        ("UTC offset", details.get("utc_offset")),
+        ("Postal code", details.get("postal")),
+        ("Currency", details.get("currency_name")),
+        ("Calling code", details.get("country_calling_code")),
+        ("Languages", details.get("languages")),
         ("Coordinates", coordinates),
     ]
     for label, value in rows:

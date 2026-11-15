@@ -11,11 +11,14 @@ This file connects the other files together:
   validate.py  (Miko)       checks what the user types
 """
 
+import time
 from datetime import datetime
+
+from rich.progress import BarColumn, Progress, SpinnerColumn, TaskProgressColumn, TextColumn
 
 from api import get_ip_details, get_public_ip
 from display import (console, show_details, show_error, show_greeting,
-                     show_menu, show_note, show_report, show_success)
+                     show_menu, show_note, show_report, show_status, show_success)
 from history import compare_with_last, load_last, save_last
 from report import build_report, make_ticket_id, save_report
 from validate import PrivateAddressError, check_ip
@@ -32,20 +35,34 @@ def create_ticket(technician):
     user = ask("Name of the user who called: ")
     issue = ask("What is the problem? (short description): ")
 
-    console.print("Checking the network...")
-    ipv4 = get_public_ip(4)
-    ipv6 = get_public_ip(6)
-    online = ipv4 is not None or ipv6 is not None
-
+    # Progress bar: 3 steps (IPv4, IPv6, details). It disappears when done.
+    started = time.perf_counter()
     details = {}
-    if online:
-        try:
-            details = get_ip_details(ipv4 or ipv6)
-        except LookupError as error:
-            # Still write the ticket, just without location and ISP.
-            show_note(f"{error} The ticket will be missing location and ISP details.")
-    else:
+    lookup_error = None
+    with Progress(SpinnerColumn(), TextColumn("{task.description}"), BarColumn(),
+                  TaskProgressColumn(), console=console, transient=True) as bar:
+        task = bar.add_task("Finding public IPv4...", total=3)
+        ipv4 = get_public_ip(4)
+        bar.update(task, advance=1, description="Finding public IPv6...")
+        ipv6 = get_public_ip(6)
+        bar.update(task, advance=1, description="Looking up location and ISP...")
+        online = ipv4 is not None or ipv6 is not None
+        if online:
+            try:
+                details = get_ip_details(ipv4 or ipv6)
+            except LookupError as error:
+                lookup_error = error
+        bar.update(task, advance=1)
+    elapsed_ms = int((time.perf_counter() - started) * 1000)
+
+    show_status(ipv4, ipv6, elapsed_ms)
+    if not online:
         show_note("No public IP found. The ticket will say the user may be offline.")
+    elif lookup_error:
+        # Still write the ticket, just without location and ISP.
+        show_note(f"{lookup_error} The ticket will be missing location and ISP details.")
+    else:
+        show_details(details, title="Network details")
 
     now = datetime.now().astimezone()
     isp = details.get("org")
@@ -85,7 +102,8 @@ def look_up_other_ip():
         return
 
     try:
-        details = get_ip_details(ip)
+        with console.status(f"Looking up {ip}..."):
+            details = get_ip_details(ip)
     except LookupError as error:
         show_error(str(error))
         return
