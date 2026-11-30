@@ -35,7 +35,9 @@ def show_menu():
     table.add_column()
     table.add_row("1", "Create a new support ticket")
     table.add_row("2", "Look up another IP address")
-    table.add_row("3", "Exit")
+    table.add_row("3", "Find who hosts a website")
+    table.add_row("4", "Export all tickets to CSV")
+    table.add_row("5", "Exit")
     console.print()
     console.print(table)
 
