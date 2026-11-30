@@ -30,7 +30,7 @@ def check_ip(text):
         raise ValueError(f"'{text}' is not a valid IPv4 or IPv6 address.")
 
     # is_global is False for private, loopback and other reserved addresses.
-    if not ip.is_global:
+    if ip.is_global:
         raise PrivateAddressError(
             f"{ip} is a private or reserved address, so it can't be looked up online."
         )
