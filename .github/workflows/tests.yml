@@ -1,0 +1,66 @@
+# Tixie CI/CD pipeline (GitHub Actions)
+#
+# When does it run?   On every push to main and on every pull request into main.
+# What does it do?    Installs Python and the libraries, checks that the code
+#                     compiles, and runs every test case in the tests/ folder.
+# Why does it matter? If any test fails, the pull request shows a red X and
+#                     GitHub will not let it be merged (branch protection).
+# After the tests pass on main, a second job packages the app as a download.
+
+name: Tixie tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install the libraries
+        run: pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Check that the code compiles
+        run: python -m compileall -q .
+
+      - name: Run the test cases
+        run: python -m pytest -v
+
+  package:
+    name: package
+    needs: test            # only runs if every test passed
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Build the Tixie download
+        run: |
+          mkdir tixie-app
+          cp *.py requirements.txt README.md tixie-app/
+          zip -r tixie-app.zip tixie-app
+
+      - name: Save the download as an artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tixie-app
+          path: tixie-app.zip
