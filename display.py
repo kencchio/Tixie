@@ -6,8 +6,11 @@ We use the "rich" library so results show up as neat colored tables
 instead of raw text.
 """
 
+<<<<<<< HEAD
 import subprocess
 
+=======
+>>>>>>> 3c191f6f81e775231312ba3915c476b28e511e8e
 from rich import box
 from rich.console import Console
 from rich.markup import escape
@@ -15,6 +18,11 @@ from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 
+<<<<<<< HEAD
+=======
+from clipboard import copy_text
+
+>>>>>>> 3c191f6f81e775231312ba3915c476b28e511e8e
 # One shared "console" that every file uses to print.
 console = Console()
 
@@ -35,7 +43,13 @@ def show_menu():
     table.add_column()
     table.add_row("1", "Create a new support ticket")
     table.add_row("2", "Look up another IP address")
+<<<<<<< HEAD
     table.add_row("3", "Exit")
+=======
+    table.add_row("3", "Find who hosts a website")
+    table.add_row("4", "Export all tickets to CSV")
+    table.add_row("5", "Exit")
+>>>>>>> 3c191f6f81e775231312ba3915c476b28e511e8e
     console.print()
     console.print(table)
 
@@ -101,6 +115,7 @@ def show_report(text):
 
 
 def copy_to_clipboard(text):
+<<<<<<< HEAD
     """Put text on the clipboard. Returns True if it worked."""
     try:
         # "clip" is built into Windows and reads the piped text as UTF-16.
@@ -109,6 +124,13 @@ def copy_to_clipboard(text):
         return True
     except Exception:
         return False
+=======
+    """Put text on the clipboard. Returns True if it worked.
+
+    The work is done in clipboard.py, which supports Windows, macOS and Linux.
+    """
+    return copy_text(text)
+>>>>>>> 3c191f6f81e775231312ba3915c476b28e511e8e
 
 
 def show_success(message):
