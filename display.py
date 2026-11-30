@@ -6,14 +6,14 @@ We use the "rich" library so results show up as neat colored tables
 instead of raw text.
 """
 
-import subprocess
-
 from rich import box
 from rich.console import Console
 from rich.markup import escape
 from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
+
+from clipboard import copy_text
 
 # One shared "console" that every file uses to print.
 console = Console()
@@ -35,7 +35,9 @@ def show_menu():
     table.add_column()
     table.add_row("1", "Create a new support ticket")
     table.add_row("2", "Look up another IP address")
-    table.add_row("3", "Exit")
+    table.add_row("3", "Find who hosts a website")
+    table.add_row("4", "Export all tickets to CSV")
+    table.add_row("5", "Exit")
     console.print()
     console.print(table)
 
@@ -101,14 +103,11 @@ def show_report(text):
 
 
 def copy_to_clipboard(text):
-    """Put text on the clipboard. Returns True if it worked."""
-    try:
-        # "clip" is built into Windows and reads the piped text as UTF-16.
-        # ponytail: Windows only, add pyperclip if Tixie must run on Mac/Linux
-        subprocess.run("clip", input=text.encode("utf-16-le"), check=True)
-        return True
-    except Exception:
-        return False
+    """Put text on the clipboard. Returns True if it worked.
+
+    The work is done in clipboard.py, which supports Windows, macOS and Linux.
+    """
+    return copy_text(text)
 
 
 def show_success(message):
