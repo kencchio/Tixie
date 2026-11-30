@@ -1,10 +1,6 @@
 """
 validate.py - Checks the IP address the user types in.
-<<<<<<< HEAD
-Owner: Miko Andrei Pelpinosas
-=======
 Owner: Ken Sarji Ortega
->>>>>>> 3c191f6f81e775231312ba3915c476b28e511e8e
 
 We use Python's built-in "ipaddress" module, so nothing extra to install.
 """

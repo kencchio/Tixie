@@ -1,10 +1,6 @@
 """
 history.py - Remembers the last check, so Tixie can tell if the IP changed.
-<<<<<<< HEAD
-Owner: Miko Andrei Pelpinosas
-=======
 Owner: Jon Christian Bobis
->>>>>>> 3c191f6f81e775231312ba3915c476b28e511e8e
 
 After every successful ticket, we save the IPv4, IPv6 and ISP to a small
 file (tickets/history.json). On the next ticket we compare against it.
